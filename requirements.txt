@@ -1,0 +1,11 @@
+# Versions used to build and test the notebooks and the saved model.
+# Python 3.10.
+# scikit-learn 1.8 and later need Python 3.11. xgboost 3.3 and later need Python 3.12.
+# predict.py only needs numpy, pandas, scikit-learn and joblib.
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+xgboost==3.2.0
+lightgbm==4.7.0
+joblib==1.6.0
+matplotlib==3.10.9
