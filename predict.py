@@ -14,10 +14,21 @@ _metadata = None
 def load_model():
     global _model, _metadata
     if _model is None:
-        if not os.path.exists(MODEL_PATH) or not os.path.exists(METADATA_PATH):
+        missing = [
+            name
+            for name, path in (
+                ("best_model.pkl", MODEL_PATH),
+                ("best_model_metadata.pkl", METADATA_PATH),
+            )
+            if not os.path.exists(path)
+        ]
+        if missing:
             raise FileNotFoundError(
-                "best_model.pkl and best_model_metadata.pkl must sit next to predict.py. "
-                "Run Model_Comparison.ipynb to create them."
+                "Missing " + " and ".join(missing) + " in " + HERE + ".\n"
+                "Open Model_Comparison.ipynb and run every cell from top to bottom. "
+                "The cells near the end train the model and save those two files next to the "
+                "notebook. Then run predict.py from the same folder.\n"
+                "predict.py does not train the model itself, so it cannot fill these in for you."
             )
         _model = joblib.load(MODEL_PATH)
         _metadata = joblib.load(METADATA_PATH)
