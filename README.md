@@ -1,13 +1,11 @@
 # Model comparison (branch `hamza`)
 
-This is my part of the Calories Burnt Prediction project: comparing the models on the same data and picking the best one for the app. The branch has two notebooks, the dataset, two figures and `requirements.txt`. The Streamlit app is not here, it is on `main`.
+This is my part of the Calories Burnt Prediction project: comparing the models on the same data and picking the best one for the app. The branch has two notebooks, the dataset and `requirements.txt`. The Streamlit app is not here, it is on `main`.
 
 ## Files
 
 - `Model_Comparison.ipynb` - Dummy, Linear Regression, Decision Tree, SVR, XGBoost and LightGBM on one 80/20 split with the same seven features, compared in a table and a few charts. It also checks whether BMI helps.
 - `Newer_Model_Experiment.ipynb` - compares the three course models, then tries newer SVM versions (a wider SVR grid, nu-SVR, LS-SVR, an ARD kernel and random Fourier features) against the SVR baseline, with a bootstrap check.
-- `model_comparison.png` - the SVR variants compared, written by `Newer_Model_Experiment.ipynb`.
-- `error_breakdown.png` - where the errors sit, written by `Newer_Model_Experiment.ipynb`.
 - `calories.csv` - the dataset, 15,000 rows.
 - `requirements.txt` - the library versions I used.
 
