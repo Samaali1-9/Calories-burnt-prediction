@@ -1,23 +1,21 @@
 # Linear Models: Calories Burnt Prediction
 
-`Linear_Models.ipynb` fits Linear Regression, Ridge and Lasso on the same seven features and the same 80/20 split as `Model_Comparison.ipynb`, so its rows can sit next to that table without adjustment. It also looks at what the coefficients mean and what the larger penalties do.
+Linear Regression, Ridge and Lasso, in `Linear_Models.ipynb`. It uses the same seven features and the same 80/20 split as `Model_Comparison.ipynb`, so the numbers can be read against that table. It also shows the coefficients and a residual plot.
 
 ## How to run
 
 1. `pip install -r requirements.txt`
 2. Open `Linear_Models.ipynb` in Jupyter or Google Colab.
-3. Run every cell from top to bottom.
+3. Run all the cells.
 
-The notebook reads `calories.csv` from this folder, and falls back to the copy on `main` only if the local file is missing.
+The notebook loads `calories.csv` from this folder. If it is missing, it downloads the copy from `main`.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `Linear_Models.ipynb` | Linear Regression, Ridge, Lasso, coefficients, residual plot |
-| `calories.csv` | The dataset (15,000 rows) |
-| `requirements.txt` | Pinned versions |
+| `Linear_Models.ipynb` | The three linear models |
+| `calories.csv` | The dataset, 15,000 rows |
+| `requirements.txt` | Package versions |
 
-## Requirements
-
-Python 3.10. `scikit-learn` 1.7.2 is the newest version that installs on 3.10.
+Python 3.10. scikit-learn 1.7.2 is the newest version that installs on it.
