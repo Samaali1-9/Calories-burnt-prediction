@@ -76,17 +76,30 @@ We also have a bonus model.
 
 Model Analysis
 
-After implementing the three main models, we will compare their results to find which one performs best.
+After the three main models, we compared their results on the same split and the same features to find which one performs best. SVR (RBF) came out on top.
 
-Hamza will handle the comparison and check for possible newer versions or improvements to the best-performing model. He will also help with the GUI.
+Hamza did the comparison and checked for a newer version of the best model, which is where nu-SVR came from. He also helped with the GUI.
 
 Project Files
 
-* calories.csv – Dataset.
-* EDA.ipynb – Exploratory Data Analysis.
-* Cleaning_Preprocessing.ipynb – Data Cleaning and Preprocessing.
+* calories.csv – the dataset.
+* SVR_update 5.ipynb – the SVR model.
+* Bonus_Model.ipynb – the bonus models (XGBoost, LightGBM and HistGradientBoosting).
+* app.py – the Streamlit app.
+* hero.jpg – the photo at the top of the app.
+* final_svr_model.pkl, svr_metadata.pkl, nu_svr_model.pkl – the saved models the app loads.
+* requirements.txt – the libraries the app needs.
+
+The EDA and cleaning notebooks are on the `sama` branch.
 
 How to Run
+
+The app:
+
+1. `pip install -r requirements.txt`
+2. `streamlit run app.py`
+
+A notebook:
 
 1. Open the notebook in Google Colab or Jupyter Notebook.
 2. Make sure the dataset is available.
