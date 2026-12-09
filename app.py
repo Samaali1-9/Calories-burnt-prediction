@@ -1,4 +1,5 @@
 import os
+import time
 
 import joblib
 import numpy as np
@@ -10,19 +11,23 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVR
+from sklearn.svm import NuSVR, SVR
 from sklearn.tree import DecisionTreeRegressor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(HERE, "calories.csv")
 MODEL_PATH = os.path.join(HERE, "final_svr_model.pkl")
 META_PATH = os.path.join(HERE, "svr_metadata.pkl")
+NU_PATH = os.path.join(HERE, "nu_svr_model.pkl")
 
 FEATURES = ["Gender", "Age", "Height", "Weight", "Duration", "Heart_Rate", "Body_Temp"]
 TARGET = "Calories"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
 SVR_PARAMS = {"C": 1000, "epsilon": 0.01, "gamma": 0.01}
+NU_PARAMS = {"C": 1000, "nu": 0.1, "gamma": 0.01}
+NU_SUBSET = 4000
+NU_SUBSET_SEED = 11
 
 LIME = "#C6F24E"
 EMBER = "#FF7A45"
@@ -38,6 +43,7 @@ RESULTS = [
     {"model": "Decision Tree", "train_rmse": 1.52575, "group": "main", "test_mae": 3.34583, "test_rmse": 5.10151, "test_r2": 0.99355, "fit": 0.03},
     {"model": "Linear Regression", "train_rmse": 11.26702, "group": "main", "test_mae": 8.44151, "test_rmse": 11.48894, "test_r2": 0.96729, "fit": 0.00},
     {"model": "Dummy (mean)", "train_rmse": 62.17583, "group": "base", "test_mae": 53.92785, "test_rmse": 63.56668, "test_r2": -0.00122, "fit": 0.00},
+    {"model": "nu-SVR", "train_rmse": 0.0, "group": "newer", "test_mae": 0.0, "test_rmse": 0.0, "test_r2": 0.0, "fit": 0.0},
 ]
 
 IMPORTANCE = [
@@ -261,13 +267,45 @@ def load_models():
         svr.fit(X_train, y_train)
         meta = {"features": FEATURES, "input_ranges": X_train.agg(["min", "max"]).to_dict()}
 
+    nu = None
+    if os.path.exists(NU_PATH):
+        try:
+            nu = joblib.load(NU_PATH)
+        except Exception:
+            nu = None
+
+    if nu is None:
+        started = time.time()
+        nu_scaler = StandardScaler()
+        X_train_scaled = nu_scaler.fit_transform(X_train)
+        nu_mean = float(y_train.mean())
+        nu_std = float(y_train.std())
+        nu_subset = np.random.RandomState(NU_SUBSET_SEED).choice(len(X_train), NU_SUBSET, replace=False)
+        nu_model = NuSVR(kernel="rbf", **NU_PARAMS)
+        nu_model.fit(X_train_scaled[nu_subset], ((y_train - nu_mean) / nu_std).iloc[nu_subset])
+        nu = {
+            "model": nu_model,
+            "scaler": nu_scaler,
+            "y_mean": nu_mean,
+            "y_std": nu_std,
+            "subset": nu_subset,
+            "fit_seconds": time.time() - started,
+        }
+
+    nu_pred = nu["model"].predict(nu["scaler"].transform(X_test)) * nu["y_std"] + nu["y_mean"]
+    nu_train_rows = nu["scaler"].transform(X_train)[nu["subset"]]
+    nu_train_pred = nu["model"].predict(nu_train_rows) * nu["y_std"] + nu["y_mean"]
+    nu_train_rmse = float(np.sqrt(((y_train.to_numpy()[nu["subset"]] - nu_train_pred) ** 2).mean()))
+
     linear = Pipeline([("scaler", StandardScaler()), ("model", LinearRegression())])
     linear.fit(X_train, y_train)
 
     tree = DecisionTreeRegressor(random_state=RANDOM_STATE, max_depth=None, min_samples_leaf=2)
     tree.fit(X_train, y_train)
 
-    return {"df": df, "X_test": X_test, "y_test": y_test, "svr": svr, "linear": linear, "tree": tree, "meta": meta}
+    return {"df": df, "X_test": X_test, "y_test": y_test, "svr": svr, "linear": linear, "tree": tree,
+            "meta": meta, "nu_pred": nu_pred, "nu_train_rmse": nu_train_rmse,
+            "nu_fit": float(nu["fit_seconds"])}
 
 
 def predict_row(model, gender_value, age, height, weight, duration, heart_rate, body_temp):
@@ -305,6 +343,15 @@ def main():
     RESULTS[0]["test_r2"] = float(
         1 - (residuals ** 2).sum() / ((bundle["y_test"].to_numpy() - bundle["y_test"].mean()) ** 2).sum()
     )
+    nu_residuals = bundle["y_test"].to_numpy() - bundle["nu_pred"]
+    nu_row = next(r for r in RESULTS if r["model"] == "nu-SVR")
+    nu_row["train_rmse"] = bundle["nu_train_rmse"]
+    nu_row["fit"] = bundle["nu_fit"]
+    nu_row["test_mae"] = float(np.abs(nu_residuals).mean())
+    nu_row["test_rmse"] = float(np.sqrt((nu_residuals ** 2).mean()))
+    nu_row["test_r2"] = float(
+        1 - (nu_residuals ** 2).sum() / ((bundle["y_test"].to_numpy() - bundle["y_test"].mean()) ** 2).sum()
+    )
     ranges = bundle["meta"]["input_ranges"]
     all_calories = df[TARGET].to_numpy()
     dataset_mean = float(all_calories.mean())
@@ -314,14 +361,14 @@ def main():
     with top_l:
         st.markdown(
             '<div class="eyebrow">Calories Burnt · Prediction Lab</div>'
-            '<h1 class="hero-title">One session.<br/>Six models.<br/><span class="acc">One number.</span></h1>'
+            '<h1 class="hero-title">One session.<br/>Seven models.<br/><span class="acc">One number.</span></h1>'
             '<p class="hero-sub">Set the numbers for a single workout and the tuned SVR estimates the burn. '
-            "Every chart below is drawn from the same 15,000 rows and the same 80/20 split, so the six models "
+            "Every chart below is drawn from the same 15,000 rows and the same 80/20 split, so the seven models "
             "can be compared without a caveat.</p>"
             '<div class="chiprow">'
             f'<div class="chip"><b>{len(df):,}</b> rows</div>'
             '<div class="chip"><b>7</b> features</div>'
-            '<div class="chip"><b>6</b> models</div>'
+            '<div class="chip"><b>7</b> models</div>'
             '<div class="chip">split <b>80/20</b></div>'
             '<div class="chip">seed <b>42</b></div>'
             "</div>",
@@ -445,12 +492,17 @@ def main():
         st.markdown("".join(html), unsafe_allow_html=True)
 
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-    section("03", "Six models, one split",
-            "Same 12,000 training rows, same 3,000 test rows, same seven features. XGBoost and LightGBM are the two "
-            "models from outside the course. The axis is logarithmic because the dummy model is two hundred times "
+    section("03", "Seven models, one split",
+            "Same 12,000 training rows, same 3,000 test rows, same seven features. XGBoost and LightGBM are teammates' "
+            "bonus models, and the newer model from outside the course is the nu-SVR, fitted on a 4,000-row sample of "
+            "those training rows. The axis is logarithmic because the dummy model is two hundred times "
             "worse than the winner, and on a linear axis the winner would be a line at zero.")
 
     ordered = sorted(RESULTS, key=lambda r: r["test_rmse"], reverse=True)
+    best = min(RESULTS, key=lambda r: r["test_rmse"])
+    by_name = {r["model"]: r for r in RESULTS}
+    dummy = by_name["Dummy (mean)"]
+    bonus = min((r for r in RESULTS if r["group"] == "bonus"), key=lambda r: r["test_rmse"])
     labels = [r["model"] for r in ordered]
     ticks = [0.3, 1, 3, 10, 30, 100]
 
@@ -487,10 +539,18 @@ def main():
         show(fig)
 
     with e2:
-        offsets = {"SVR (RBF)": "middle left", "XGBoost": "top right", "LightGBM": "bottom right"}
+        offsets = {"SVR (RBF)": "middle left", "XGBoost": "top right", "LightGBM": "bottom right",
+                   "nu-SVR": "middle left"}
         fig = go.Figure()
         for r in ordered:
-            color = LIME if r["model"] == "SVR (RBF)" else (ICE if r["group"] == "bonus" else SLATE)
+            if r["model"] == best["model"]:
+                color = LIME
+            elif r["group"] == "newer":
+                color = EMBER
+            elif r["group"] == "bonus":
+                color = ICE
+            else:
+                color = SLATE
             pos = offsets.get(r["model"], "middle right")
             fig.add_trace(go.Scatter(
                 x=[r["fit"]], y=[r["test_rmse"]], mode="markers+text",
@@ -503,23 +563,23 @@ def main():
         fig.update_layout(**base_layout(height=330, title="Accuracy against training time",
                                         xlab="Fit time (seconds)", ylab="Test RMSE"))
         fig.update_yaxes(type="log", range=[-0.62, 2.06], tickvals=ticks, ticktext=[f"{t:g}" for t in ticks])
-        fig.update_xaxes(range=[-0.25, 7.4])
+        fig.update_xaxes(range=[-0.25, max(r["fit"] for r in RESULTS) * 1.18])
         show(fig)
 
     st.markdown(
         '<div class="chiprow" style="margin-top:4px">'
-        '<div class="chip">winner <b>SVR · RBF</b></div>'
-        f'<div class="chip">beats the mean by <b>{RESULTS[5]["test_rmse"] / RESULTS[0]["test_rmse"]:.0f}×</b></div>'
-        f'<div class="chip">best outside model <b>XGBoost · {RESULTS[1]["test_rmse"]:.2f}</b></div>'
-        f'<div class="chip">test R² <b>{RESULTS[0]["test_r2"]:.5f}</b></div>'
-        f'<div class="chip">gap SVR to XGBoost <b>{RESULTS[1]["test_rmse"] / RESULTS[0]["test_rmse"]:.1f}×</b></div>'
+        f'<div class="chip">winner <b>{best["model"]}</b></div>'
+        f'<div class="chip">beats the mean by <b>{dummy["test_rmse"] / best["test_rmse"]:.0f}×</b></div>'
+        f'<div class="chip">best bonus model <b>{bonus["model"]} · {bonus["test_rmse"]:.2f}</b></div>'
+        f'<div class="chip">test R² <b>{best["test_r2"]:.5f}</b></div>'
+        f'<div class="chip">gap SVR to XGBoost <b>{by_name["XGBoost"]["test_rmse"] / by_name["SVR (RBF)"]["test_rmse"]:.1f}×</b></div>'
         "</div>",
         unsafe_allow_html=True,
     )
 
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
     section("04", "What moves the number",
-            "Permutation importance on the winner: how far the test RMSE rises when one column is shuffled and the "
+            "Permutation importance on the tuned SVR: how far the test RMSE rises when one column is shuffled and the "
             "rest are left alone. Duration carries 64 calories of error by itself, Height carries almost none.")
 
     f1, f2 = st.columns([1.0, 1.0], gap="large")
@@ -560,7 +620,7 @@ def main():
         show(fig)
 
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-    section("05", "How the winner errs",
+    section("05", "How the tuned SVR errs",
             "The tuned SVR on the 3,000 rows it never saw. Points sit on the diagonal and the residuals stack into a "
             "spike at zero, which is what an R² of 0.99998 looks like when it is drawn instead of quoted.")
 
@@ -607,7 +667,8 @@ def main():
         '<div class="divider"></div>'
         '<div style="color:#5A6678;font-size:11px;line-height:1.7;margin-top:14px">'
         "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. Model results read from Model_Comparison.ipynb "
-        "on the same split. The SVR is loaded from final_svr_model.pkl. Linear Regression and Decision Tree are refitted "
+        "on the same split. The SVR is loaded from final_svr_model.pkl. The nu-SVR is loaded from nu_svr_model.pkl, "
+        "fitted once on a 4,000-row sample of that split. Linear Regression and Decision Tree are refitted "
         "at start-up from calories.csv with the same seed, so every number on this page comes from the same split."
         "</div>",
         unsafe_allow_html=True,
