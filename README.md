@@ -88,7 +88,7 @@ Project Files
 * app.py – the Streamlit app.
 * hero.jpg – the photo at the top of the app.
 * final_svr_model.pkl, svr_metadata.pkl, nu_svr_model.pkl – the saved models the app loads.
-* requirements.txt – the libraries the app needs.
+* requirements.txt – the libraries the app and the notebooks need. scikit-learn is fixed at 1.6.1 because the saved .pkl models were created with that version.
 
 The EDA and cleaning notebooks are on the `sama` branch.
 
@@ -101,6 +101,7 @@ The app:
 
 A notebook:
 
-1. Open the notebook in Google Colab or Jupyter Notebook.
-2. Make sure the dataset is available.
-3. Run the cells in order.
+1. `pip install -r requirements.txt`
+2. Open the notebook in Google Colab or Jupyter Notebook.
+3. Make sure the dataset is available.
+4. Run the cells in order.
