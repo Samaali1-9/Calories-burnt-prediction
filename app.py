@@ -19,6 +19,7 @@ DATA_PATH = os.path.join(HERE, "calories.csv")
 MODEL_PATH = os.path.join(HERE, "final_svr_model.pkl")
 META_PATH = os.path.join(HERE, "svr_metadata.pkl")
 NU_PATH = os.path.join(HERE, "nu_svr_model.pkl")
+HERO_PATH = os.path.join(HERE, "hero.jpg")
 
 FEATURES = ["Gender", "Age", "Height", "Weight", "Duration", "Heart_Rate", "Body_Temp"]
 TARGET = "Calories"
@@ -76,6 +77,7 @@ html, body, .stApp, [data-testid="stMarkdownContainer"] p, label, input, textare
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 [data-testid="stMarkdownContainer"] p { color: #C3CDDC; font-size: 14.5px; line-height: 1.65; }
+[data-testid="stCaptionContainer"] p, [data-testid="stCaptionContainer"] { color: #8E9CB0 !important; font-size: 12.5px !important; }
 
 .eyebrow {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
@@ -374,6 +376,10 @@ def main():
             "</div>",
             unsafe_allow_html=True,
         )
+
+        if os.path.exists(HERO_PATH):
+            st.image(HERO_PATH, width="stretch")
+            st.caption("Every row in the dataset is a session like this one: seven numbers in, calories out.")
 
     with top_r:
         readout = st.empty()
