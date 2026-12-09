@@ -1,46 +1,29 @@
-# Model Comparison — Calories Burnt Prediction
+# Model Comparison and Newer Model Experiment (branch `hamza`)
 
-This branch holds my part of the project: one notebook that runs every model on the same data and picks the best one for the GUI, and `predict.py`, the small script the app calls.
-
-## What it does
-
-Six models are trained and scored on the same 80/20 split, the same seven features and the same target:
-
-- Dummy (predicts the average), as the floor
-- Linear Regression
-- Decision Tree
-- SVR (RBF), using the settings found in `SVR_update 5.ipynb`
-- XGBoost and LightGBM, tuned with a small grid
-
-Best result: SVR (RBF), test RMSE 0.3098, R2 0.99998. The notebook also checks whether adding BMI changes anything (it does not) and saves the winning model for the app.
-
-## How to run it
-
-1. `pip install -r requirements.txt`
-2. Open `Model_Comparison.ipynb` in Jupyter or Google Colab.
-3. Run every cell from top to bottom. It takes about 40 seconds.
-4. The cells near the end write `best_model.pkl` and `best_model_metadata.pkl` next to the notebook.
-5. `python predict.py` should then print one prediction.
-
-`predict.py` does not train anything. If the two `.pkl` files are missing it stops and says so, because a model trained on the fly would not be the model the notebook reported.
+This branch holds my part of the Calories Burnt Prediction project: the analysis. It has two notebooks, the dataset, two figures and a requirements file. There is no app code here. The Streamlit app lives on `main`.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `Model_Comparison.ipynb` | The comparison, the BMI check and the model saving |
-| `predict.py` | Loads the saved model and predicts from seven inputs |
-| `calories.csv` | The dataset (15,000 rows) |
-| `requirements.txt` | Pinned versions |
-| `best_model.pkl` | Created by the notebook, not stored in the repo |
-| `best_model_metadata.pkl` | Created by the notebook: feature order, gender encoding, input ranges, scores |
+| `Model_Comparison.ipynb` | Trains Dummy, Linear Regression, Decision Tree, SVR (RBF), XGBoost and LightGBM on one 80/20 split with the same seven features, and compares them with a table and charts. Also checks BMI, and states that there is no public score to beat. |
+| `Newer_Model_Experiment.ipynb` | Compares the three course models, then tries newer SVM ideas (a wider SVR grid, nu-SVR, LS-SVR, an ARD kernel, random Fourier features) against the SVR baseline, with a bootstrap check of the difference. |
+| `model_comparison.png` | Figure saved by `Newer_Model_Experiment.ipynb`: the SVR variants compared. |
+| `error_breakdown.png` | Figure saved by `Newer_Model_Experiment.ipynb`: where the errors sit. |
+| `calories.csv` | The dataset, 15,000 rows. |
+| `requirements.txt` | Pinned library versions. |
 
-The notebook reads `calories.csv` from its own folder and only falls back to the copy on GitHub if the local file is missing.
+`predict.py` was removed from this branch (commit 42d9639), and no `.pkl` file is committed. `Model_Comparison.ipynb` writes `best_model.pkl` and `best_model_metadata.pkl` next to itself when you run it, but they are not stored here.
 
-## Why R2 is so high
+## Results
 
-Because calories in this dataset are almost a deterministic function of the seven inputs, so a near-perfect fit says more about the data than about the model. It is not proof that the model predicts a new person well.
+- In `Model_Comparison.ipynb`, SVR (RBF) is best with test RMSE 0.3098 and R2 0.99998. BMI makes no real difference.
+- In `Newer_Model_Experiment.ipynb`, nu-SVR is slightly better than the SVR baseline. Its conclusion cell has the numbers.
+- R2 is so high because calories in this dataset are almost a function of the seven inputs. It does not show the model would work as well on a new person.
 
-## Requirements
+## How to run
 
-Python 3.10. `scikit-learn` 1.7.2 is the newest version that installs on 3.10; 1.8 and later need 3.11. `xgboost` 3.2.0 is the newest that installs on 3.10; 3.3 and later need 3.12.
+1. Use Python 3.10 and run `pip install -r requirements.txt`.
+2. Open a notebook in Jupyter or Google Colab and run every cell from top to bottom.
+3. `Model_Comparison.ipynb` takes about 40 seconds. `Newer_Model_Experiment.ipynb` is slower because of the SVR fits.
+4. Both notebooks need an internet connection for a few cells, which read `calories.csv` from the `main` branch on GitHub.
