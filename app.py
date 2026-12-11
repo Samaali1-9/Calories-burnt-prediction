@@ -41,7 +41,7 @@ RESULTS = [
     {"model": "SVR (RBF)", "train_rmse": 0.31085, "group": "main", "test_mae": 0.26223, "test_rmse": 0.30982, "test_r2": 0.99998, "fit": 6.13},
     {"model": "XGBoost", "train_rmse": 0.80284, "group": "bonus", "test_mae": 0.89865, "test_rmse": 1.26940, "test_r2": 0.99960, "fit": 0.28},
     {"model": "LightGBM", "train_rmse": 0.71967, "group": "bonus", "test_mae": 0.89607, "test_rmse": 1.35954, "test_r2": 0.99954, "fit": 0.30},
-    {"model": "Decision Tree", "train_rmse": 1.52575, "group": "main", "test_mae": 3.34583, "test_rmse": 5.10151, "test_r2": 0.99355, "fit": 0.03},
+    {"model": "Decision Tree (refit)", "train_rmse": 1.52575, "group": "main", "test_mae": 3.34583, "test_rmse": 5.10151, "test_r2": 0.99355, "fit": 0.03},
     {"model": "Linear Regression", "train_rmse": 11.26702, "group": "main", "test_mae": 8.44151, "test_rmse": 11.48894, "test_r2": 0.96729, "fit": 0.00},
     {"model": "Dummy (mean)", "train_rmse": 62.17583, "group": "base", "test_mae": 53.92785, "test_rmse": 63.56668, "test_r2": -0.00122, "fit": 0.00},
     {"model": "nu-SVR", "train_rmse": 0.0, "group": "newer", "test_mae": 0.0, "test_rmse": 0.0, "test_r2": 0.0, "fit": 0.0},
@@ -306,7 +306,7 @@ def load_models():
     tree.fit(X_train, y_train)
 
     return {"df": df, "X_test": X_test, "y_test": y_test, "svr": svr, "linear": linear, "tree": tree,
-            "meta": meta, "nu_pred": nu_pred, "nu_train_rmse": nu_train_rmse,
+            "nu": nu, "meta": meta, "nu_pred": nu_pred, "nu_train_rmse": nu_train_rmse,
             "nu_fit": float(nu["fit_seconds"])}
 
 
@@ -364,7 +364,7 @@ def main():
         st.markdown(
             '<div class="eyebrow">Calories Burnt · Prediction Lab</div>'
             '<h1 class="hero-title">One session.<br/>Seven models.<br/><span class="acc">One number.</span></h1>'
-            '<p class="hero-sub">Set the numbers for a single workout and the tuned SVR estimates the burn. '
+            '<p class="hero-sub">Set the numbers for a single workout and the nu-SVR estimates the burn. '
             "Every chart below is drawn from the same 15,000 rows and the same 80/20 split, so the seven models "
             "can be compared without a caveat.</p>"
             '<div class="chiprow">'
@@ -407,7 +407,13 @@ def main():
     pred_linear = predict_row(bundle["linear"], gender_value, age, height, weight, duration, heart_rate, body_temp)
     pred_tree = predict_row(bundle["tree"], gender_value, age, height, weight, duration, heart_rate, body_temp)
 
-    percentile = float((all_calories < pred_svr).mean() * 100)
+    nu_bundle = bundle["nu"]
+    user_row = pd.DataFrame([[gender_value, age, height, weight, duration, heart_rate, body_temp]], columns=FEATURES)
+    pred_nu = float(
+        nu_bundle["model"].predict(nu_bundle["scaler"].transform(user_row))[0]
+    ) * nu_bundle["y_std"] + nu_bundle["y_mean"]
+
+    percentile = float((all_calories < pred_nu).mean() * 100)
 
     with readout:
         st.markdown(
@@ -415,13 +421,13 @@ def main():
             '<div class="readout-top">'
             f'<div class="badge">{runner_badge()}</div>'
             '<div><div class="readout-label">Predicted burn</div>'
-            '<div class="readout-model">tuned SVR · RBF · C=1000 ε=0.01 γ=0.01</div></div>'
+            '<div class="readout-model">nu-SVR · RBF · C=1000 ν=0.1 γ=0.01 · 4,000-row fit</div></div>'
             "</div>"
-            f'<div class="bignum">{pred_svr:,.1f}<span>kcal</span></div>'
-            + distribution_strip(all_calories, pred_svr)
+            f'<div class="bignum">{pred_nu:,.1f}<span>kcal</span></div>'
+            + distribution_strip(all_calories, pred_nu)
             + '<div class="readout-foot">'
             f'<div class="foot-label">Higher than {percentile:.0f}% of the {len(df):,} sessions</div>'
-            f'<div class="foot-value">mean {dataset_mean:,.0f} kcal</div>'
+            f'<div class="foot-value">tuned SVR {pred_svr:,.1f} · mean {dataset_mean:,.0f} kcal</div>'
             "</div></div>",
             unsafe_allow_html=True,
         )
@@ -434,11 +440,11 @@ def main():
             marker=dict(size=4.5, color=SLATE, opacity=0.5, line=dict(width=0)), hoverinfo="skip",
         ))
         fig.add_trace(go.Scatter(
-            x=[duration], y=[pred_svr], mode="markers",
+            x=[duration], y=[pred_nu], mode="markers",
             marker=dict(size=16, color=LIME, symbol="diamond", line=dict(color="#080B10", width=2)),
-            hovertemplate=f"your session<br>{duration} min · {pred_svr:,.1f} kcal<extra></extra>",
+            hovertemplate=f"your session<br>{duration} min · {pred_nu:,.1f} kcal<extra></extra>",
         ))
-        fig.add_shape(type="line", x0=duration, x1=duration, y0=0, y1=pred_svr, line=dict(color=LIME, width=1, dash="dot"))
+        fig.add_shape(type="line", x0=duration, x1=duration, y0=0, y1=pred_nu, line=dict(color=LIME, width=1, dash="dot"))
         fig.update_layout(**base_layout(height=300, title="Your session against 2,400 real rows",
                                         xlab="Duration (minutes)", ylab="Calories"))
         show(fig)
@@ -674,8 +680,9 @@ def main():
         '<div style="color:#5A6678;font-size:11px;line-height:1.7;margin-top:14px">'
         "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. Model results read from Model_Comparison.ipynb "
         "on the same split. The SVR is loaded from final_svr_model.pkl. The nu-SVR is loaded from nu_svr_model.pkl, "
-        "fitted once on a 4,000-row sample of that split. Linear Regression and Decision Tree are refitted "
-        "at start-up from calories.csv with the same seed, so every number on this page comes from the same split."
+        "fitted once on a 4,000-row sample of that split, and it is the model behind the big number at the top "
+        "because it has the lowest test RMSE. Linear Regression and Decision Tree are refitted at start-up from "
+        "calories.csv with the same seed, so every number on this page comes from the same split."
         "</div>",
         unsafe_allow_html=True,
     )
