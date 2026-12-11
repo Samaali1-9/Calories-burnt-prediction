@@ -60,7 +60,7 @@ Some findings:
 * Used random_state=42 to keep the same split.
 * Applied StandardScaler to scale the features. The scaler was fitted on the training data only.
 
-We also created a function called get_data() to make it easier for team members to get the same training and testing data. It is in `data.py`, and the notebooks import it instead of writing their own copy.
+We also created a function called get_data() to make it easier for team members to get the same training and testing data. It is defined in the cleaning notebook and kept in `data.py`, so the other notebooks can import it instead of writing their own copy. `Linear_Models.ipynb` and `Model_Comparison.ipynb` do.
 
 Use get_data(scaled=True) for models that need scaled data.
 
