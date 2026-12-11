@@ -24,7 +24,7 @@ Team Members
 
 Task	Member
 Repository, Dataset, EDA, Cleaning & Preprocessing	Sama
-Linear Models & Part of GUI	Gamal
+Linear Models	Gamal
 Decision Tree	Salma
 SVR	Mariam
 Analysis and Model Comparison	Hamza
@@ -60,9 +60,11 @@ Some findings:
 * Used random_state=42 to keep the same split.
 * Applied StandardScaler to scale the features. The scaler was fitted on the training data only.
 
-We also created a function called get_data() to make it easier for team members to get the same training and testing data.
+We also created a function called get_data() to make it easier for team members to get the same training and testing data. It is in `data.py`, and the notebooks import it instead of writing their own copy.
 
 Use get_data(scaled=True) for models that need scaled data.
+
+BMI did not help, so get_data() leaves it out and every model uses the same seven features.
 
 Models
 
@@ -76,21 +78,27 @@ We also have a bonus model.
 
 Model Analysis
 
-After the three main models, we compared their results on the same split and the same features to find which one performs best. SVR (RBF) came out on top.
+After the three main models, we compared their results on the same split and the same features. SVR (RBF) came out on top of the course models and the bonus models, with a test RMSE of 0.3098.
 
-Hamza did the comparison and checked for a newer version of the best model, which is where nu-SVR came from. He also helped with the GUI.
+Hamza did the comparison and checked for a newer version of the best model, which is where nu-SVR came from. On the same split the nu-SVR gets a test RMSE of 0.2993 against 0.3098 for the SVR, so nu-SVR is the best model in the project and it is the model the app shows first. He also helped with the GUI.
 
 Project Files
 
 * calories.csv – the dataset.
+* EDA (3).ipynb – the exploratory analysis.
+* Cleaning_Preproceesing (1).ipynb – the cleaning, the preprocessing and the get_data() function.
 * SVR_update 5.ipynb – the SVR model.
 * Bonus_Model.ipynb – the bonus models (XGBoost, LightGBM and HistGradientBoosting).
+* Linear_Models.ipynb – Linear Regression, Ridge and Lasso.
+* Model_Comparison.ipynb – every model on the same split, the decision tree refit and the BMI check.
+* data.py – the shared get_data() function.
+* Newer_Model_Experiment.ipynb – the three course models, the wider SVR grid and the newer models, nu-SVR among them. It writes nu_svr_model.pkl.
 * app.py – the Streamlit app.
 * hero.jpg – the photo at the top of the app.
 * final_svr_model.pkl, svr_metadata.pkl, nu_svr_model.pkl – the saved models the app loads.
-* requirements.txt – the libraries the app and the notebooks need. scikit-learn is fixed at 1.6.1 because the saved .pkl models were created with that version.
+* requirements.txt – the libraries the app and the notebooks need. scikit-learn is fixed at 1.6.1 because the saved .pkl models were created with that version. streamlit is 1.49 or newer because the app uses the `width="stretch"` argument, and scipy is there for the ARD fit in the newer-model notebook.
 
-The EDA and cleaning notebooks are on the `sama` branch.
+Every member's notebooks are on this branch, and the same files also sit on each member's own branch.
 
 How to Run
 
@@ -103,5 +111,5 @@ A notebook:
 
 1. `pip install -r requirements.txt`
 2. Open the notebook in Google Colab or Jupyter Notebook.
-3. Make sure the dataset is available.
+3. Keep `calories.csv` and `data.py` next to the notebook. Both are in the repo, and the notebooks read the local `calories.csv` and only download it when it is missing.
 4. Run the cells in order.
