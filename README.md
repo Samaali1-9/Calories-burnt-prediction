@@ -82,6 +82,24 @@ After the three main models, we compared their results on the same split and the
 
 Hamza did the comparison and checked for a newer version of the best model, which is where nu-SVR came from. On the same split the nu-SVR gets a test RMSE of 0.2993 against 0.3098 for the SVR, so nu-SVR is the best model in the project and it is the model the app shows first. He also helped with the GUI.
 
+Results
+
+Every row is a test score on the same 3,000 held-out rows of the 80/20 split.
+
+| Model | Test RMSE | Test MAE | Test R2 | Notebook |
+| --- | --- | --- | --- | --- |
+| Dummy (mean) | 63.5667 | 53.9279 | -0.0012 | Model_Comparison.ipynb |
+| Linear Regression | 11.4889 | 8.4415 | 0.9673 | Model_Comparison.ipynb |
+| Decision Tree (tuned) | 5.0278 | 3.3228 | 0.9937 | Decision_Tree.ipynb |
+| Decision Tree (refit) | 5.1015 | 3.3458 | 0.9935 | Model_Comparison.ipynb |
+| HistGradientBoosting (tuned) | 1.5989 | 1.0562 | 0.9994 | Bonus_Model.ipynb |
+| LightGBM (tuned) | 1.5283 | 1.0215 | 0.9994 | Bonus_Model.ipynb |
+| XGBoost (tuned) | 1.5057 | 1.0677 | 0.9994 | Bonus_Model.ipynb |
+| SVR (RBF) | 0.3098 | 0.2622 | 0.99998 | Model_Comparison.ipynb |
+| nu-SVR | 0.2993 | 0.2558 | 0.99998 | Newer_Model_Experiment.ipynb |
+
+The two bonus models are trained on eight features in Bonus_Model.ipynb, which keeps the BMI column. On the seven-feature split in Model_Comparison.ipynb the same two models get 1.2694 and 1.3595.
+
 Project Files
 
 * calories.csv – the dataset.
@@ -90,6 +108,7 @@ Project Files
 * SVR_update 5.ipynb – the SVR model.
 * Bonus_Model.ipynb – the bonus models (XGBoost, LightGBM and HistGradientBoosting).
 * Linear_Models.ipynb – Linear Regression, Ridge and Lasso.
+* Decision_Tree.ipynb – the decision tree, the depth check, the grid search and the pruning.
 * Model_Comparison.ipynb – every model on the same split, the decision tree refit and the BMI check.
 * data.py – the shared get_data() function.
 * Newer_Model_Experiment.ipynb – the three course models, the wider SVR grid and the newer models, nu-SVR among them. It writes nu_svr_model.pkl.

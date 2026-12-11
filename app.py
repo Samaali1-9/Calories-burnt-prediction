@@ -1,3 +1,4 @@
+import base64
 import os
 import time
 
@@ -39,8 +40,8 @@ SOFT = "#C3CDDC"
 
 RESULTS = [
     {"model": "SVR (RBF)", "train_rmse": 0.31085, "group": "main", "test_mae": 0.26223, "test_rmse": 0.30982, "test_r2": 0.99998, "fit": 6.13},
-    {"model": "XGBoost", "train_rmse": 0.80284, "group": "bonus", "test_mae": 0.89865, "test_rmse": 1.26940, "test_r2": 0.99960, "fit": 0.28},
-    {"model": "LightGBM", "train_rmse": 0.71967, "group": "bonus", "test_mae": 0.89607, "test_rmse": 1.35954, "test_r2": 0.99954, "fit": 0.30},
+    {"model": "XGBoost", "train_rmse": 1.0961, "group": "bonus", "test_mae": 1.0677, "test_rmse": 1.5057, "test_r2": 0.9994, "fit": 0.28},
+    {"model": "LightGBM", "train_rmse": 0.9614, "group": "bonus", "test_mae": 1.0215, "test_rmse": 1.5283, "test_r2": 0.9994, "fit": 0.30},
     {"model": "Decision Tree (refit)", "train_rmse": 1.52575, "group": "main", "test_mae": 3.34583, "test_rmse": 5.10151, "test_r2": 0.99355, "fit": 0.03},
     {"model": "Linear Regression", "train_rmse": 11.26702, "group": "main", "test_mae": 8.44151, "test_rmse": 11.48894, "test_r2": 0.96729, "fit": 0.00},
     {"model": "Dummy (mean)", "train_rmse": 62.17583, "group": "base", "test_mae": 53.92785, "test_rmse": 63.56668, "test_r2": -0.00122, "fit": 0.00},
@@ -93,6 +94,8 @@ h1.hero-title .acc { color: #C6F24E; }
 .hero-sub { color: #8E9CB0; font-size: 14.5px; max-width: 545px; margin: 0 0 20px 0; line-height: 1.62; }
 
 .chiprow { display: flex; flex-wrap: wrap; gap: 7px; }
+.hero-banner { border: 1px solid #1B2431; border-radius: 18px; overflow: hidden; line-height: 0; }
+.hero-banner img { width: 100%; height: 260px; object-fit: cover; object-position: center 22%; display: block; }
 .chip {
   border: 1px solid #222C3B; background: #0E131B; border-radius: 999px;
   padding: 5px 12px; font-size: 11px; color: #8E9CB0;
@@ -377,12 +380,15 @@ def main():
             unsafe_allow_html=True,
         )
 
-        if os.path.exists(HERO_PATH):
-            st.image(HERO_PATH, width="stretch")
-            st.caption("Every row in the dataset is a session like this one: seven numbers in, calories out.")
-
     with top_r:
         readout = st.empty()
+
+    if os.path.exists(HERO_PATH):
+        with open(HERO_PATH, "rb") as f:
+            hero_src = base64.b64encode(f.read()).decode()
+        st.markdown(f'<div class="hero-banner"><img src="data:image/jpeg;base64,{hero_src}" alt=""/></div>',
+                    unsafe_allow_html=True)
+        st.caption("Every row in the dataset is a session like this one: seven numbers in, calories out.")
 
     st.markdown(ecg(), unsafe_allow_html=True)
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
@@ -390,17 +396,20 @@ def main():
     section("01", "The session",
             "Every limit is the training range, so the app cannot be pushed into a prediction the data never covered.")
 
-    c1, c2 = st.columns([0.78, 1.62], gap="large")
+    c1, c2 = st.columns([1.15, 1.25], gap="large")
 
     with c1:
-        gender = st.selectbox("Gender", ["male", "female"])
-        age = st.slider("Age", int(ranges["Age"]["min"]), int(ranges["Age"]["max"]), 35, 1)
-        height = st.slider("Height (cm)", int(ranges["Height"]["min"]), int(ranges["Height"]["max"]), 174, 1)
-        weight = st.slider("Weight (kg)", int(ranges["Weight"]["min"]), int(ranges["Weight"]["max"]), 75, 1)
-        duration = st.slider("Duration (min)", int(ranges["Duration"]["min"]), int(ranges["Duration"]["max"]), 15, 1)
-        heart_rate = st.slider("Heart rate (bpm)", int(ranges["Heart_Rate"]["min"]), int(ranges["Heart_Rate"]["max"]), 96, 1)
-        body_temp = st.slider("Body temperature (°C)", float(ranges["Body_Temp"]["min"]),
-                              float(ranges["Body_Temp"]["max"]), 40.2, 0.1)
+        a1, a2 = st.columns(2, gap="medium")
+        with a1:
+            gender = st.selectbox("Gender", ["male", "female"])
+            age = st.slider("Age", int(ranges["Age"]["min"]), int(ranges["Age"]["max"]), 35, 1)
+            height = st.slider("Height (cm)", int(ranges["Height"]["min"]), int(ranges["Height"]["max"]), 174, 1)
+            weight = st.slider("Weight (kg)", int(ranges["Weight"]["min"]), int(ranges["Weight"]["max"]), 75, 1)
+        with a2:
+            duration = st.slider("Duration (min)", int(ranges["Duration"]["min"]), int(ranges["Duration"]["max"]), 15, 1)
+            heart_rate = st.slider("Heart rate (bpm)", int(ranges["Heart_Rate"]["min"]), int(ranges["Heart_Rate"]["max"]), 96, 1)
+            body_temp = st.slider("Body temperature (°C)", float(ranges["Body_Temp"]["min"]),
+                                  float(ranges["Body_Temp"]["max"]), 40.2, 0.1)
 
     gender_value = 1 if gender == "male" else 0
     pred_svr = predict_row(bundle["svr"], gender_value, age, height, weight, duration, heart_rate, body_temp)
@@ -505,10 +514,10 @@ def main():
 
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
     section("03", "Seven models, one split",
-            "Same 12,000 training rows, same 3,000 test rows, same seven features. XGBoost and LightGBM are teammates' "
-            "bonus models, and the newer model from outside the course is the nu-SVR, fitted on a 4,000-row sample of "
-            "those training rows. The axis is logarithmic because the dummy model is two hundred times "
-            "worse than the winner, and on a linear axis the winner would be a line at zero.")
+            "Same 12,000 training rows and the same 3,000 test rows. XGBoost and LightGBM are teammates' bonus models, "
+            "scored in Bonus_Model.ipynb, which keeps BMI as an eighth input. The newer model from outside the course "
+            "is the nu-SVR, fitted on a 4,000-row sample of those training rows. The axis is logarithmic because the "
+            "dummy model is two hundred times worse than the winner, and on a linear axis the winner would be a line at zero.")
 
     ordered = sorted(RESULTS, key=lambda r: r["test_rmse"], reverse=True)
     best = min(RESULTS, key=lambda r: r["test_rmse"])
@@ -679,7 +688,7 @@ def main():
         '<div class="divider"></div>'
         '<div style="color:#5A6678;font-size:11px;line-height:1.7;margin-top:14px">'
         "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. Model results read from Model_Comparison.ipynb "
-        "on the same split. The SVR is loaded from final_svr_model.pkl. The nu-SVR is loaded from nu_svr_model.pkl, "
+        "on the same split, except XGBoost and LightGBM, which are read from Bonus_Model.ipynb. The SVR is loaded from final_svr_model.pkl. The nu-SVR is loaded from nu_svr_model.pkl, "
         "fitted once on a 4,000-row sample of that split, and it is the model behind the big number at the top "
         "because it has the lowest test RMSE. Linear Regression and Decision Tree are refitted at start-up from "
         "calories.csv with the same seed, so every number on this page comes from the same split."
