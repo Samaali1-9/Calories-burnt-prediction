@@ -151,12 +151,11 @@ h1.hero-title .acc { color: #C6F24E; }
 .stat .v small { font-size: 10.5px; color: #78859A; font-weight: 500; margin-left: 4px; }
 
 [data-testid="stWidgetLabel"] p { color: #8E9CB0 !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0.01em; }
-[data-testid="stSlider"] { padding-bottom: 0; }
+[data-testid="stSlider"] { padding-bottom: 10px; }
 [data-testid="stSlider"] div[style*="translate(-50%, -50%)"] {
   background: #C6F24E !important; border-color: #C6F24E !important;
   box-shadow: 0 0 0 4px rgba(198,242,78,0.13) !important;
 }
-[data-testid="stSlider"] div[data-orientation="horizontal"] > div[data-orientation="horizontal"] > div:first-child { background: #C6F24E !important; }
 [data-testid="stSliderThumbValue"] p { color: #C6F24E !important; font-family: 'JetBrains Mono', monospace; font-size: 11px !important; }
 [data-testid="stSliderTickBar"] p { color: #5F6C7F !important; font-size: 10px !important; }
 
