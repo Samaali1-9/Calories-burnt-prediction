@@ -40,8 +40,8 @@ SOFT = "#C3CDDC"
 
 RESULTS = [
     {"model": "SVR (RBF)", "train_rmse": 0.31085, "group": "main", "test_mae": 0.26223, "test_rmse": 0.30982, "test_r2": 0.99998, "fit": 6.13},
-    {"model": "XGBoost", "train_rmse": 1.0961, "group": "bonus", "test_mae": 1.0677, "test_rmse": 1.5057, "test_r2": 0.9994, "fit": 0.28},
-    {"model": "LightGBM", "train_rmse": 0.9614, "group": "bonus", "test_mae": 1.0215, "test_rmse": 1.5283, "test_r2": 0.9994, "fit": 0.30},
+    {"model": "XGBoost", "train_rmse": 0.80284, "group": "bonus", "test_mae": 0.89865, "test_rmse": 1.2694, "test_r2": 0.9996, "fit": 0.28},
+    {"model": "LightGBM", "train_rmse": 0.71967, "group": "bonus", "test_mae": 0.89607, "test_rmse": 1.35954, "test_r2": 0.99954, "fit": 0.30},
     {"model": "Decision Tree (refit)", "train_rmse": 1.52575, "group": "main", "test_mae": 3.34583, "test_rmse": 5.10151, "test_r2": 0.99355, "fit": 0.03},
     {"model": "Linear Regression", "train_rmse": 11.26702, "group": "main", "test_mae": 8.44151, "test_rmse": 11.48894, "test_r2": 0.96729, "fit": 0.00},
     {"model": "Dummy (mean)", "train_rmse": 62.17583, "group": "base", "test_mae": 53.92785, "test_rmse": 63.56668, "test_r2": -0.00122, "fit": 0.00},
@@ -527,7 +527,7 @@ def main():
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
     section("03", "Seven models, one split",
             "Same 12,000 training rows and the same 3,000 test rows. XGBoost and LightGBM are teammates' bonus models, "
-            "scored with BMI kept as an eighth input. The newer model from outside the course "
+            "scored on the same seven features. The newer model from outside the course "
             "is the nu-SVR, fitted on a 4,000-row sample of those training rows. The axis is logarithmic because the "
             "dummy model is two hundred times worse than the winner, and on a linear axis the winner would be a line at zero.")
 
@@ -734,7 +734,7 @@ def main():
         "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. The SVR is loaded from final_svr_model.pkl. "
         "The nu-SVR is loaded from nu_svr_model.pkl, fitted once on a 4,000-row sample of that split, and it is the "
         "model behind the big number at the top because it has the lowest test RMSE. The other models' scores are "
-        "recorded here on the same split, and the two bonus models were scored with BMI as an eighth input. "
+        "recorded here on the same split, and the two bonus models were scored on the same seven features. "
         "Linear Regression and Decision Tree are refitted at start-up from calories.csv with the same seed, so "
         "every number on this page comes from the same split."
         "</div>",
