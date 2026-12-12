@@ -152,6 +152,9 @@ h1.hero-title .acc { color: #C6F24E; }
 @media (max-width: 700px) {
   .statgrid { grid-template-columns: repeat(2, 1fr); }
   .js-plotly-plot .gtitle { font-size: 11px !important; }
+  .readout-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .foot-value { white-space: normal; }
+  .js-plotly-plot .heatmaplayer text { font-size: 9px !important; }
 }
 
 [data-testid="stWidgetLabel"] p { color: #8E9CB0 !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0.01em; }
@@ -567,7 +570,7 @@ def main():
                                                        font=dict(size=10, color="#8FA0B8"),
                                                        bgcolor="rgba(0,0,0,0)"))
         fig.update_layout(margin=dict(l=8, r=16, t=36, b=48))
-        fig.update_xaxes(type="log", range=[-0.55, 2.05], tickvals=ticks,
+        fig.update_xaxes(type="log", range=[-0.8, 2.1], tickvals=ticks,
                          ticktext=[f"{t:g}" for t in ticks])
         fig.update_yaxes(gridcolor="rgba(0,0,0,0)", tickmode="array",
                          tickvals=list(range(len(ordered))), ticktext=labels)
@@ -609,7 +612,8 @@ def main():
                                         xlab="Fit time (seconds)", ylab="Test RMSE"))
         fig.update_yaxes(range=[-0.62, 2.06], tickvals=[float(np.log10(t)) for t in ticks],
                          ticktext=[f"{t:g}" for t in ticks])
-        fig.update_xaxes(range=[-0.6, max(r["fit"] for r in RESULTS) * 1.12])
+        fit_max = max(r["fit"] for r in RESULTS)
+        fig.update_xaxes(range=[-fit_max * 0.08, fit_max * 1.12])
         show(fig)
 
     st.markdown(
@@ -699,7 +703,7 @@ def main():
         lo, hi = float(y_test.min()), float(y_test.max())
         fig.add_trace(go.Scatter(x=[lo, hi], y=[lo, hi], mode="lines",
                                  line=dict(color=EMBER, width=1.3, dash="dash"), hoverinfo="skip"))
-        fig.update_layout(**base_layout(height=322, title="Actual vs predicted · 3,000 test rows · colour = rows per bin",
+        fig.update_layout(**base_layout(height=322, title="Actual vs predicted · colour = rows per bin",
                                         xlab="Actual calories", ylab="Predicted calories"))
         show(fig)
 
