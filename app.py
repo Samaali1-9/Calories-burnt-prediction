@@ -146,9 +146,13 @@ h1.hero-title .acc { color: #C6F24E; }
 
 .statgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
 .stat { border: 1px solid #1E2836; border-radius: 12px; background: #0C1118; padding: 12px 14px; }
-.stat .k { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; color: #6A7789; text-transform: uppercase; }
+.stat .k { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; color: #94A3B8; text-transform: uppercase; }
 .stat .v { font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 20px; color: #EFF4FA; margin-top: 6px; letter-spacing: -0.02em; }
 .stat .v small { font-size: 10.5px; color: #78859A; font-weight: 500; margin-left: 4px; }
+@media (max-width: 700px) {
+  .statgrid { grid-template-columns: repeat(2, 1fr); }
+  .js-plotly-plot .gtitle { font-size: 11px !important; }
+}
 
 [data-testid="stWidgetLabel"] p { color: #8E9CB0 !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0.01em; }
 [data-testid="stSlider"] { padding-bottom: 10px; }
@@ -157,7 +161,8 @@ h1.hero-title .acc { color: #C6F24E; }
   box-shadow: 0 0 0 4px rgba(198,242,78,0.13) !important;
 }
 [data-testid="stSliderThumbValue"] p { color: #C6F24E !important; font-family: 'JetBrains Mono', monospace; font-size: 11px !important; }
-[data-testid="stSliderTickBar"] p { color: #5F6C7F !important; font-size: 10px !important; }
+[data-testid="stSliderTickBar"] { opacity: 1 !important; }
+[data-testid="stSliderTickBar"] p { color: #A3B1C2 !important; font-size: 11px !important; }
 
 [data-testid="stSelectbox"] .react-aria-ComboBox > div {
   background: #0C1118 !important; border: 1px solid #222C3B !important; border-radius: 10px !important;
@@ -228,12 +233,12 @@ def base_layout(height=300, title="", xlab="", ylab=""):
         margin=dict(l=8, r=16, t=36 if title else 8, b=8),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, system-ui, sans-serif", color="#8FA0B8", size=11.5),
+        font=dict(family="Inter, system-ui, sans-serif", color="#94A3B8", size=11.5),
         title=dict(text=title, x=0, xanchor="left", font=dict(family="Archivo, sans-serif", size=13.5, color="#C3CDDC")),
-        xaxis=dict(title=dict(text=xlab, font=dict(size=10.5, color="#6A7789")), gridcolor="#141B26", zeroline=False,
-                   linecolor="#1F2836", tickfont=dict(color="#6A7789", size=10.5)),
-        yaxis=dict(title=dict(text=ylab, font=dict(size=10.5, color="#6A7789")), gridcolor="#141B26", zeroline=False,
-                   linecolor="#1F2836", tickfont=dict(color="#6A7789", size=10.5)),
+        xaxis=dict(title=dict(text=xlab, font=dict(size=11.5, color="#94A3B8")), gridcolor="#141B26", zeroline=False,
+                   linecolor="#1F2836", tickfont=dict(color="#94A3B8", size=11.5)),
+        yaxis=dict(title=dict(text=ylab, font=dict(size=11.5, color="#94A3B8")), gridcolor="#141B26", zeroline=False,
+                   linecolor="#1F2836", tickfont=dict(color="#94A3B8", size=11.5)),
         showlegend=False,
         hoverlabel=dict(bgcolor="#131A24", bordercolor="#2B3646", font=dict(color="#E8EEF6", size=11)),
     )
@@ -330,7 +335,7 @@ def section(num, title, note):
 
 
 def main():
-    st.set_page_config(page_title="Calories Burnt · Prediction Lab", layout="wide")
+    st.set_page_config(page_title="Calories Burnt · Prediction Lab", page_icon="🔥", layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
 
     if not os.path.exists(DATA_PATH):
@@ -480,16 +485,21 @@ def main():
     with d1:
         names = ["Linear Regression", "Decision Tree", "SVR (RBF)"]
         values = [pred_linear, pred_tree, pred_svr]
+        rows = list(range(len(names)))
         fig = go.Figure(go.Bar(
-            x=values, y=names, orientation="h",
+            x=values, y=rows, orientation="h",
             marker=dict(color=[SLATE, EMBER, LIME], line=dict(width=0)),
-            text=[f"{v:,.1f} kcal" for v in values], textposition="outside",
-            textfont=dict(color=SOFT, size=12, family="JetBrains Mono, monospace"),
-            hovertemplate="%{y}: %{x:,.1f} kcal<extra></extra>",
+            customdata=names,
+            hovertemplate="%{customdata}: %{x:,.1f} kcal<extra></extra>",
         ))
+        for row, value in zip(rows, values):
+            fig.add_annotation(x=value, y=row, text=f"{value:,.1f} kcal", showarrow=False,
+                               xanchor="left", yanchor="middle", xshift=7,
+                               font=dict(color=SOFT, size=12, family="JetBrains Mono, monospace"))
         fig.update_layout(**base_layout(height=252, title="Prediction for this exact session", xlab="Calories", ylab=""))
-        fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
-        fig.update_xaxes(range=[0, max(values) * 1.34])
+        fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)",
+                         tickmode="array", tickvals=rows, ticktext=names)
+        fig.update_xaxes(range=[0, max(values) * 1.8])
         show(fig)
 
     with d2:
@@ -529,12 +539,14 @@ def main():
     e1, e2 = st.columns([1.15, 1.0], gap="large")
 
     with e1:
+        pos = {r["model"]: i for i, r in enumerate(ordered)}
+        dodge = {"train_rmse": 0.26, "test_rmse": 0.0, "test_mae": -0.26}
         fig = go.Figure()
         for r in ordered:
             low = min(r["test_mae"], r["train_rmse"], r["test_rmse"])
             high = max(r["test_mae"], r["train_rmse"], r["test_rmse"])
             fig.add_trace(go.Scatter(
-                x=[low, high], y=[r["model"], r["model"]], mode="lines",
+                x=[low, high], y=[pos[r["model"]], pos[r["model"]]], mode="lines",
                 line=dict(color="#232E3D", width=2.5), hoverinfo="skip", showlegend=False,
             ))
         for key, label, color, symbol in [
@@ -543,9 +555,11 @@ def main():
             ("test_mae", "Test MAE", ICE, "circle-open"),
         ]:
             fig.add_trace(go.Scatter(
-                x=[r[key] for r in ordered], y=labels, mode="markers", name=label,
+                x=[r[key] for r in ordered],
+                y=[pos[r["model"]] + dodge[key] for r in ordered],
+                mode="markers", name=label, customdata=labels,
                 marker=dict(size=9, color=color, symbol=symbol, line=dict(color=color, width=1.6)),
-                hovertemplate="%{y} · " + label + " %{x:,.3f}<extra></extra>",
+                hovertemplate="%{customdata} · " + label + " %{x:,.3f}<extra></extra>",
             ))
         fig.update_layout(**base_layout(height=330, title="Train and test error per model · log scale",
                                         xlab="Error (calories)", ylab=""))
@@ -555,12 +569,23 @@ def main():
         fig.update_layout(margin=dict(l=8, r=16, t=36, b=48))
         fig.update_xaxes(type="log", range=[-0.55, 2.05], tickvals=ticks,
                          ticktext=[f"{t:g}" for t in ticks])
-        fig.update_yaxes(gridcolor="rgba(0,0,0,0)")
+        fig.update_yaxes(gridcolor="rgba(0,0,0,0)", tickmode="array",
+                         tickvals=list(range(len(ordered))), ticktext=labels)
         show(fig)
 
     with e2:
-        offsets = {"SVR (RBF)": "middle left", "XGBoost": "top right", "LightGBM": "bottom right",
-                   "nu-SVR": "middle left"}
+        # y is drawn as log10(RMSE) on a linear axis so the pixel offsets below work
+        # (a true log axis ignores them), with the tick labels written as plain RMSE.
+        log_y = {r["model"]: float(np.log10(max(r["test_rmse"], 1e-9))) for r in RESULTS}
+        label_place = {
+            "Dummy (mean)": dict(xanchor="left", xshift=11, yanchor="middle", yshift=0),
+            "Linear Regression": dict(xanchor="left", xshift=11, yanchor="middle", yshift=0),
+            "Decision Tree (refit)": dict(xanchor="left", xshift=11, yanchor="middle", yshift=0),
+            "XGBoost": dict(xanchor="left", xshift=4, yanchor="bottom", yshift=5),
+            "LightGBM": dict(xanchor="left", xshift=4, yanchor="top", yshift=-5),
+            "SVR (RBF)": dict(xanchor="left", xshift=11, yanchor="middle", yshift=0),
+            "nu-SVR": dict(xanchor="right", xshift=-11, yanchor="middle", yshift=0),
+        }
         fig = go.Figure()
         for r in ordered:
             if r["model"] == best["model"]:
@@ -571,19 +596,20 @@ def main():
                 color = ICE
             else:
                 color = SLATE
-            pos = offsets.get(r["model"], "middle right")
             fig.add_trace(go.Scatter(
-                x=[r["fit"]], y=[r["test_rmse"]], mode="markers+text",
+                x=[r["fit"]], y=[log_y[r["model"]]], mode="markers",
                 marker=dict(size=13, color=color, line=dict(color="#080B10", width=1.5)),
-                text=[r["model"]], textposition=pos, cliponaxis=False,
-                textfont=dict(size=10, color="#8FA0B8", family="Inter, sans-serif"),
                 hovertemplate=f'{r["model"]}<br>{r["fit"]:.2f} s · RMSE {r["test_rmse"]:,.3f}<extra></extra>',
                 showlegend=False,
             ))
+            fig.add_annotation(x=r["fit"], y=log_y[r["model"]], text=r["model"], showarrow=False,
+                               font=dict(size=10.5, color="#94A3B8", family="Inter, sans-serif"),
+                               **label_place[r["model"]])
         fig.update_layout(**base_layout(height=330, title="Accuracy against training time",
                                         xlab="Fit time (seconds)", ylab="Test RMSE"))
-        fig.update_yaxes(type="log", range=[-0.62, 2.06], tickvals=ticks, ticktext=[f"{t:g}" for t in ticks])
-        fig.update_xaxes(range=[-0.25, max(r["fit"] for r in RESULTS) * 1.18])
+        fig.update_yaxes(range=[-0.62, 2.06], tickvals=[float(np.log10(t)) for t in ticks],
+                         ticktext=[f"{t:g}" for t in ticks])
+        fig.update_xaxes(range=[-0.6, max(r["fit"] for r in RESULTS) * 1.12])
         show(fig)
 
     st.markdown(
@@ -608,16 +634,20 @@ def main():
         feats = [f[0] for f in IMPORTANCE][::-1]
         means = [f[1] for f in IMPORTANCE][::-1]
         errs = [f[2] for f in IMPORTANCE][::-1]
+        rows = list(range(len(feats)))
         fig = go.Figure(go.Bar(
-            x=means, y=feats, orientation="h",
+            x=means, y=rows, orientation="h",
             marker=dict(color=[LIME if v > 30 else SLATE for v in means], line=dict(width=0)),
             error_x=dict(type="data", array=errs, color="#4E5B6E", thickness=1, width=3),
-            text=[f"{v:,.1f}" for v in means], textposition="outside",
-            textfont=dict(color=SOFT, size=10.5, family="JetBrains Mono, monospace"),
-            hovertemplate="%{y}: +%{x:,.2f} RMSE<extra></extra>",
+            customdata=feats,
+            hovertemplate="%{customdata}: +%{x:,.2f} RMSE<extra></extra>",
         ))
+        for row, value in zip(rows, means):
+            fig.add_annotation(x=value, y=row, text=f"{value:,.1f}", showarrow=False,
+                               xanchor="left", yanchor="middle", xshift=6,
+                               font=dict(color=SOFT, size=10.5, family="JetBrains Mono, monospace"))
         fig.update_layout(**base_layout(height=322, title="Test RMSE increase when the feature is shuffled", xlab="RMSE increase (calories)", ylab=""))
-        fig.update_yaxes(gridcolor="rgba(0,0,0,0)")
+        fig.update_yaxes(gridcolor="rgba(0,0,0,0)", tickmode="array", tickvals=rows, ticktext=feats)
         fig.update_xaxes(range=[0, 78])
         show(fig)
 
@@ -629,36 +659,47 @@ def main():
             colorscale=[[0, "#0D1219"], [0.45, "#1D2836"], [0.72, "#3E7F6B"], [1, "#C6F24E"]],
             zmin=-0.1, zmax=1,
             text=np.round(corr.to_numpy(), 2), texttemplate="%{text}",
-            textfont=dict(size=9.5, color="#DCE6F2", family="JetBrains Mono, monospace"),
+            textfont=dict(size=10.5, color="#DCE6F2", family="JetBrains Mono, monospace"),
             hovertemplate="%{y} / %{x}: %{z:.3f}<extra></extra>",
             showscale=False,
         ))
         fig.update_layout(**base_layout(height=322, title="Correlation across the full 15,000 rows", xlab="", ylab=""))
         fig.update_layout(margin=dict(l=8, r=10, t=36, b=8))
-        fig.update_xaxes(tickfont=dict(size=9), tickangle=-40)
-        fig.update_yaxes(tickfont=dict(size=9), autorange="reversed")
+        fig.update_xaxes(tickfont=dict(size=10), tickangle=-40)
+        fig.update_yaxes(tickfont=dict(size=10), autorange="reversed")
         show(fig)
 
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
     section("05", "How the tuned SVR errs",
-            "The tuned SVR on the 3,000 rows it never saw. Points sit on the diagonal and the residuals stack into a "
-            "spike at zero, which is what an R² of 0.99998 looks like when it is drawn instead of quoted.")
+            "The tuned SVR on the 3,000 rows it never saw. Points sit on the diagonal, and the residuals make one "
+            "narrow bell around zero rather than a spike: half of them land inside ±0.25 calories and nine in ten "
+            "inside ±0.5, with the tails reaching about -1.0 and +0.8. That is what an R² of 0.99998 looks like "
+            "when it is drawn instead of quoted.")
 
     y_test = bundle["y_test"]
 
     g1, g2 = st.columns([1.15, 1.0], gap="large")
 
     with g1:
+        # 3,000 points sit almost exactly on the diagonal, so a flat scatter is a solid
+        # band. Each point is coloured by how many rows share its 2-D bin instead.
+        counts, x_edges, y_edges = np.histogram2d(y_test, svr_pred, bins=(80, 80))
+        xi = np.clip(np.digitize(y_test, x_edges) - 1, 0, counts.shape[0] - 1)
+        yi = np.clip(np.digitize(svr_pred, y_edges) - 1, 0, counts.shape[1] - 1)
+        density = counts[xi, yi]
         fig = go.Figure()
-        fig.add_trace(go.Scatter(
+        fig.add_trace(go.Scattergl(
             x=y_test, y=svr_pred, mode="markers",
-            marker=dict(size=3.4, color=LIME, opacity=0.3, line=dict(width=0)),
-            hovertemplate="actual %{x}<br>predicted %{y:.2f}<extra></extra>",
+            marker=dict(size=3.0, opacity=0.9, line=dict(width=0), color=density,
+                        colorscale=[[0.0, "#2B4F57"], [0.35, "#2E7F6B"], [0.72, "#7CD36A"], [1.0, "#C6F24E"]],
+                        cmin=1, cmax=float(np.percentile(density, 99))),
+            customdata=density,
+            hovertemplate="actual %{x} kcal<br>predicted %{y:.2f} kcal<br>rows in this bin %{customdata}<extra></extra>",
         ))
         lo, hi = float(y_test.min()), float(y_test.max())
         fig.add_trace(go.Scatter(x=[lo, hi], y=[lo, hi], mode="lines",
                                  line=dict(color=EMBER, width=1.3, dash="dash"), hoverinfo="skip"))
-        fig.update_layout(**base_layout(height=322, title="Actual vs predicted · 3,000 test rows",
+        fig.update_layout(**base_layout(height=322, title="Actual vs predicted · 3,000 test rows · colour = rows per bin",
                                         xlab="Actual calories", ylab="Predicted calories"))
         show(fig)
 
@@ -685,7 +726,7 @@ def main():
 
     st.markdown(
         '<div class="divider"></div>'
-        '<div style="color:#5A6678;font-size:11px;line-height:1.7;margin-top:14px">'
+        '<div style="color:#94A3B8;font-size:12px;line-height:1.7;margin-top:14px">'
         "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. Model results read from Model_Comparison.ipynb "
         "on the same split, except XGBoost and LightGBM, which are read from Bonus_Model.ipynb. The SVR is loaded from final_svr_model.pkl. The nu-SVR is loaded from nu_svr_model.pkl, "
         "fitted once on a 4,000-row sample of that split, and it is the model behind the big number at the top "
