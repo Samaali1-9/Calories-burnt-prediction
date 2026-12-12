@@ -152,6 +152,9 @@ h1.hero-title .acc { color: #C6F24E; }
 @media (max-width: 700px) {
   .statgrid { grid-template-columns: repeat(2, 1fr); }
   .js-plotly-plot .gtitle { font-size: 11px !important; }
+  .readout-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .foot-value { white-space: normal; }
+  .js-plotly-plot .heatmaplayer text { font-size: 9px !important; }
 }
 
 [data-testid="stWidgetLabel"] p { color: #8E9CB0 !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0.01em; }
@@ -524,7 +527,7 @@ def main():
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
     section("03", "Seven models, one split",
             "Same 12,000 training rows and the same 3,000 test rows. XGBoost and LightGBM are teammates' bonus models, "
-            "scored in Bonus_Model.ipynb, which keeps BMI as an eighth input. The newer model from outside the course "
+            "scored with BMI kept as an eighth input. The newer model from outside the course "
             "is the nu-SVR, fitted on a 4,000-row sample of those training rows. The axis is logarithmic because the "
             "dummy model is two hundred times worse than the winner, and on a linear axis the winner would be a line at zero.")
 
@@ -567,7 +570,7 @@ def main():
                                                        font=dict(size=10, color="#8FA0B8"),
                                                        bgcolor="rgba(0,0,0,0)"))
         fig.update_layout(margin=dict(l=8, r=16, t=36, b=48))
-        fig.update_xaxes(type="log", range=[-0.55, 2.05], tickvals=ticks,
+        fig.update_xaxes(type="log", range=[-0.8, 2.1], tickvals=ticks,
                          ticktext=[f"{t:g}" for t in ticks])
         fig.update_yaxes(gridcolor="rgba(0,0,0,0)", tickmode="array",
                          tickvals=list(range(len(ordered))), ticktext=labels)
@@ -609,7 +612,8 @@ def main():
                                         xlab="Fit time (seconds)", ylab="Test RMSE"))
         fig.update_yaxes(range=[-0.62, 2.06], tickvals=[float(np.log10(t)) for t in ticks],
                          ticktext=[f"{t:g}" for t in ticks])
-        fig.update_xaxes(range=[-0.6, max(r["fit"] for r in RESULTS) * 1.12])
+        fit_max = max(r["fit"] for r in RESULTS)
+        fig.update_xaxes(range=[-fit_max * 0.08, fit_max * 1.12])
         show(fig)
 
     st.markdown(
@@ -699,7 +703,7 @@ def main():
         lo, hi = float(y_test.min()), float(y_test.max())
         fig.add_trace(go.Scatter(x=[lo, hi], y=[lo, hi], mode="lines",
                                  line=dict(color=EMBER, width=1.3, dash="dash"), hoverinfo="skip"))
-        fig.update_layout(**base_layout(height=322, title="Actual vs predicted · 3,000 test rows · colour = rows per bin",
+        fig.update_layout(**base_layout(height=322, title="Actual vs predicted · colour = rows per bin",
                                         xlab="Actual calories", ylab="Predicted calories"))
         show(fig)
 
@@ -727,11 +731,12 @@ def main():
     st.markdown(
         '<div class="divider"></div>'
         '<div style="color:#94A3B8;font-size:12px;line-height:1.7;margin-top:14px">'
-        "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. Model results read from Model_Comparison.ipynb "
-        "on the same split, except XGBoost and LightGBM, which are read from Bonus_Model.ipynb. The SVR is loaded from final_svr_model.pkl. The nu-SVR is loaded from nu_svr_model.pkl, "
-        "fitted once on a 4,000-row sample of that split, and it is the model behind the big number at the top "
-        "because it has the lowest test RMSE. Linear Regression and Decision Tree are refitted at start-up from "
-        "calories.csv with the same seed, so every number on this page comes from the same split."
+        "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. The SVR is loaded from final_svr_model.pkl. "
+        "The nu-SVR is loaded from nu_svr_model.pkl, fitted once on a 4,000-row sample of that split, and it is the "
+        "model behind the big number at the top because it has the lowest test RMSE. The other models' scores are "
+        "recorded here on the same split, and the two bonus models were scored with BMI as an eighth input. "
+        "Linear Regression and Decision Tree are refitted at start-up from calories.csv with the same seed, so "
+        "every number on this page comes from the same split."
         "</div>",
         unsafe_allow_html=True,
     )

@@ -1,9 +1,10 @@
 """The one data function for the project.
 
-Every notebook and the app use the same seven features, the same split and the
-same seed, so a row in one table can be read against a row in another. The
-function is the same one Sama wrote in `Cleaning_Preproceesing (1).ipynb`; it
-lives here as well because a notebook cannot import another notebook.
+The app and the notebooks behind it use the same seven features, the same split
+and the same seed, so a row in one table can be read against a row in another.
+The function is the same one Sama wrote in her cleaning notebook
+(`Cleaning_Preprocessing.ipynb`, kept on her own branch); it lives here as well
+because a notebook cannot import another notebook.
 """
 
 from pathlib import Path
