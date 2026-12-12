@@ -527,7 +527,7 @@ def main():
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
     section("03", "Seven models, one split",
             "Same 12,000 training rows and the same 3,000 test rows. XGBoost and LightGBM are teammates' bonus models, "
-            "scored in Bonus_Model.ipynb, which keeps BMI as an eighth input. The newer model from outside the course "
+            "scored with BMI kept as an eighth input. The newer model from outside the course "
             "is the nu-SVR, fitted on a 4,000-row sample of those training rows. The axis is logarithmic because the "
             "dummy model is two hundred times worse than the winner, and on a linear axis the winner would be a line at zero.")
 
@@ -731,11 +731,12 @@ def main():
     st.markdown(
         '<div class="divider"></div>'
         '<div style="color:#94A3B8;font-size:12px;line-height:1.7;margin-top:14px">'
-        "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. Model results read from Model_Comparison.ipynb "
-        "on the same split, except XGBoost and LightGBM, which are read from Bonus_Model.ipynb. The SVR is loaded from final_svr_model.pkl. The nu-SVR is loaded from nu_svr_model.pkl, "
-        "fitted once on a 4,000-row sample of that split, and it is the model behind the big number at the top "
-        "because it has the lowest test RMSE. Linear Regression and Decision Tree are refitted at start-up from "
-        "calories.csv with the same seed, so every number on this page comes from the same split."
+        "Dataset: Kaggle, Calories Burnt Prediction by RK, 15,000 rows. The SVR is loaded from final_svr_model.pkl. "
+        "The nu-SVR is loaded from nu_svr_model.pkl, fitted once on a 4,000-row sample of that split, and it is the "
+        "model behind the big number at the top because it has the lowest test RMSE. The other models' scores are "
+        "recorded here on the same split, and the two bonus models were scored with BMI as an eighth input. "
+        "Linear Regression and Decision Tree are refitted at start-up from calories.csv with the same seed, so "
+        "every number on this page comes from the same split."
         "</div>",
         unsafe_allow_html=True,
     )
