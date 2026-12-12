@@ -1,3 +1,0 @@
-Model,Train MAE,Train RMSE,Train R2,Test MAE,Test RMSE,Test R2,Fit/Tuning Time (s),Parameters
-SVR Baseline,2.30059,5.70626,0.99158,2.36533,5.43877,0.99267,6.92932,RBF defaults; without BMI
-SVR Tuned,0.26473,0.31106,0.99997,0.26243,0.31014,0.99998,232.45405,"{'C': 1000, 'epsilon': 0.01, 'gamma': 0.01}; without BMI"
