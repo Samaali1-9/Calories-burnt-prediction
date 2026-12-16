@@ -45,6 +45,7 @@ def get_data(scaled=False):
     )
     if scaled:
         scaler = StandardScaler()
-        X_train = pd.DataFrame(scaler.fit_transform(X_train), columns=X.columns)
-        X_test = pd.DataFrame(scaler.transform(X_test), columns=X.columns)
+        # keep the original row index so X stays aligned with y_train / y_test
+        X_train = pd.DataFrame(scaler.fit_transform(X_train), columns=X.columns, index=X_train.index)
+        X_test = pd.DataFrame(scaler.transform(X_test), columns=X.columns, index=X_test.index)
     return X_train, X_test, y_train, y_test
