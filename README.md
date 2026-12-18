@@ -22,13 +22,16 @@ We removed User_ID because it is just an ID and does not help with prediction.
 
 Team Members
 
-Task	Member
-Repository, Dataset, EDA, Cleaning & Preprocessing	Sama
-Linear Models	Gamal
-Decision Tree	Salma
-SVR	Mariam
-Analysis and Model Comparison	Hamza
-Bonus Model	Loay
+| Task | Member | Branch |
+| --- | --- | --- |
+| Repository, Dataset, EDA, Cleaning & Preprocessing | Sama | `sama` |
+| Linear Models | Gamal | `gamal` |
+| Decision Tree | Salma | `salma` |
+| SVR | Mariam | `mariam` |
+| Analysis and Model Comparison | Hamza | `hamza` |
+| Bonus Model | Loay | `louay` |
+
+**How the repository is organised.** This branch (`main`) holds only the dataset and the app (the GUI). Each member's notebooks are on that member's own branch, together with the files they need to run (see the Project Files section below).
 
 Project Workflow
 
@@ -60,7 +63,7 @@ Some findings:
 * Used random_state=42 to keep the same split.
 * Applied StandardScaler to scale the features. The scaler was fitted on the training data only.
 
-We also created a function called get_data() to make it easier for team members to get the same training and testing data. It is defined in the cleaning notebook and kept in `data.py`, so the other notebooks can import it instead of writing their own copy. `Linear_Models.ipynb` and `Model_Comparison.ipynb` do.
+We also created a function called get_data() to make it easier for team members to get the same training and testing data. It is defined in `data.py`. The Decision Tree notebook imports it from there (its branch has its own copy of `data.py` next to the notebook). The Linear Models and Bonus notebooks carry a copy of the same function inside the notebook, and the SVR, Model Comparison and Newer Model notebooks repeat the same steps with the same settings (seven features, 80/20 split, random_state=42).
 
 Use get_data(scaled=True) for models that need scaled data.
 
@@ -86,49 +89,52 @@ Results
 
 Every row is a test score on the same 3,000 held-out rows of the 80/20 split.
 
-| Model | Test RMSE | Test MAE | Test R2 | Notebook |
+| Model | Test RMSE | Test MAE | Test R2 | Notebook (branch) |
 | --- | --- | --- | --- | --- |
-| Dummy (mean) | 63.5667 | 53.9279 | -0.0012 | Model_Comparison.ipynb |
-| Linear Regression | 11.4889 | 8.4415 | 0.9673 | Model_Comparison.ipynb |
-| Decision Tree (tuned) | 5.0278 | 3.3228 | 0.9937 | Decision_Tree.ipynb |
-| Decision Tree (refit) | 5.1015 | 3.3458 | 0.9935 | Model_Comparison.ipynb |
-| HistGradientBoosting (tuned) | 1.5989 | 1.0562 | 0.9994 | Bonus_Model.ipynb |
-| LightGBM (tuned) | 1.5283 | 1.0215 | 0.9994 | Bonus_Model.ipynb |
-| XGBoost (tuned) | 1.5057 | 1.0677 | 0.9994 | Bonus_Model.ipynb |
-| SVR (RBF) | 0.3098 | 0.2622 | 0.99998 | Model_Comparison.ipynb |
-| nu-SVR | 0.2993 | 0.2558 | 0.99998 | Newer_Model_Experiment.ipynb |
+| Dummy (mean) | 63.5667 | 53.9279 | -0.0012 | Model_Comparison.ipynb (`hamza`) |
+| Linear Regression | 11.4889 | 8.4415 | 0.9673 | Model_Comparison.ipynb (`hamza`) |
+| Decision Tree (tuned) | 5.0278 | 3.3228 | 0.9937 | decision_tree.ipynb (`salma`) |
+| Decision Tree (refit) | 5.1015 | 3.3458 | 0.9935 | Model_Comparison.ipynb (`hamza`) |
+| HistGradientBoosting (tuned) | 1.4099 | 0.9227 | 0.9995 | Bonus_Model.ipynb (`louay`) |
+| LightGBM (tuned) | 1.3595 | 0.8961 | 0.9995 | Bonus_Model.ipynb (`louay`) |
+| XGBoost (tuned) | 1.2694 | 0.8986 | 0.9996 | Bonus_Model.ipynb (`louay`) |
+| SVR (RBF) | 0.3098 | 0.2622 | 0.99998 | Model_Comparison.ipynb (`hamza`) |
+| nu-SVR | 0.2993 | 0.2558 | 0.99998 | Newer_Model_Experiment.ipynb (`hamza`) |
 
-The two bonus models are trained on eight features in Bonus_Model.ipynb, which keeps the BMI column. On the seven-feature split in Model_Comparison.ipynb the same two models get 1.2694 and 1.3595.
+The bonus models use the same seven features as every other model.
 
 Project Files
 
-* calories.csv – the dataset.
-* EDA.ipynb – the exploratory analysis.
-* Cleaning_Preproceesing.ipynb – the cleaning, the preprocessing and the get_data() function.
-* SVR_update 5.ipynb – the SVR model.
-* Bonus_Model.ipynb – the bonus models (XGBoost, LightGBM and HistGradientBoosting).
-* Linear_Models u.ipynb – Linear Regression, Ridge and Lasso.
-* Decision_Tree.ipynb – the decision tree, the depth check, the grid search and the pruning.
-* Model_Comparison.ipynb – every model on the same split, the decision tree refit and the BMI check.
-* data.py – the shared get_data() function.
-* Newer_Model_Experiment.ipynb – the three course models, the wider SVR grid and the newer models, nu-SVR among them. It writes nu_svr_model.pkl.
-* app.py – the Streamlit app.
-* hero.jpg – the photo at the top of the app.
-* final_svr_model.pkl, svr_metadata.pkl, nu_svr_model.pkl – the saved models the app loads.
-* requirements.txt – the libraries the app and the notebooks need. scikit-learn is fixed at 1.6.1 because the saved .pkl models were created with that version. streamlit is 1.49 or newer because the app uses the `width="stretch"` argument, and scipy is there for the ARD fit in the newer-model notebook.
+On `main`:
 
-Every member's notebooks are on this branch, and the same files also sit on each member's own branch.
+* calories.csv – the dataset. Keep this name and place: several notebooks download it from here when no local copy is next to them.
+* app.py – the Streamlit app (the GUI).
+* hero.jpg and `.streamlit/` – the photo and the theme of the app.
+* final_svr_model.pkl, svr_metadata.pkl, nu_svr_model.pkl – the saved models the app loads.
+* data.py – the shared get_data() function.
+* requirements.txt – the libraries the app and the notebooks need. scikit-learn is fixed at 1.6.1 because the saved .pkl models were created with that version. streamlit is 1.49 or newer because the app uses the `width="stretch"` argument.
+
+On the member branches (each branch has its own `calories.csv` next to the notebooks):
+
+| Branch | Files |
+| --- | --- |
+| `sama` | EDA.ipynb – the exploratory analysis. Cleaning_Preprocessing.ipynb – the cleaning and the checks on the data. |
+| `gamal` | Linear_Models u.ipynb – Linear Regression, Ridge and Lasso. |
+| `salma` | decision_tree.ipynb – the decision tree, the depth check, the grid search and the pruning. It imports `data.py`, which is on the same branch. |
+| `mariam` | SVR_update 5.ipynb – the SVR model, and final_svr_model.pkl. |
+| `hamza` | Model_Comparison.ipynb – every model on the same split, the decision tree refit and the BMI check. Newer_Model_Experiment.ipynb – the wider SVR grid and the newer models, nu-SVR among them; it writes nu_svr_model.pkl. |
+| `louay` | Bonus_Model.ipynb – the bonus models (XGBoost, LightGBM and HistGradientBoosting). |
 
 How to Run
 
-The app:
+The app (from `main`):
 
 1. `pip install -r requirements.txt`
 2. `streamlit run app.py`
 
 A notebook:
 
-1. `pip install -r requirements.txt`
-2. Open the notebook in Google Colab or Jupyter Notebook.
-3. Keep `calories.csv` and `data.py` next to the notebook. Both are in the repo, and the notebooks read the local `calories.csv` and only download it when it is missing.
+1. Open the member's branch on GitHub (the branch menu next to the file list), or run `git checkout <branch>`.
+2. Open the notebook in Google Colab or Jupyter Notebook. In Colab, upload the notebook together with the other files of that branch (`calories.csv`, and `data.py` for the Decision Tree).
+3. Locally, `pip install -r requirements.txt` from `main` covers the libraries of every notebook.
 4. Run the cells in order.
