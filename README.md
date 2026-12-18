@@ -103,11 +103,11 @@ The two bonus models are trained on eight features in Bonus_Model.ipynb, which k
 Project Files
 
 * calories.csv – the dataset.
-* EDA (3).ipynb – the exploratory analysis.
-* Cleaning_Preproceesing (1).ipynb – the cleaning, the preprocessing and the get_data() function.
+* EDA.ipynb – the exploratory analysis.
+* Cleaning_Preproceesing.ipynb – the cleaning, the preprocessing and the get_data() function.
 * SVR_update 5.ipynb – the SVR model.
 * Bonus_Model.ipynb – the bonus models (XGBoost, LightGBM and HistGradientBoosting).
-* Linear_Models.ipynb – Linear Regression, Ridge and Lasso.
+* Linear_Models u.ipynb – Linear Regression, Ridge and Lasso.
 * Decision_Tree.ipynb – the decision tree, the depth check, the grid search and the pruning.
 * Model_Comparison.ipynb – every model on the same split, the decision tree refit and the BMI check.
 * data.py – the shared get_data() function.
