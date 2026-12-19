@@ -81,9 +81,9 @@ We also have a bonus model.
 
 Model Analysis
 
-After the three main models, we compared their results on the same split and the same features. SVR (RBF) came out on top of the course models and the bonus models, with a test RMSE of 0.3098.
+After the three main models, we compared their results on the same split and the same features. SVR (RBF) came out on top of the course models and the bonus models, with a test RMSE of 0.3101.
 
-Hamza did the comparison and checked for a newer version of the best model, which is where nu-SVR came from. On the same split the nu-SVR gets a test RMSE of 0.2993 against 0.3098 for the SVR, so nu-SVR is the best model in the project and it is the model the app shows first. He also helped with the GUI.
+Hamza did the comparison and checked for a newer version of the best model, which is where nu-SVR came from. On the same split the nu-SVR gets a test RMSE of 0.2993 against 0.3098 for the baseline SVR in that notebook, so nu-SVR is the best model in the project and it is the model the app shows first. He also helped with the GUI.
 
 Results
 
@@ -98,7 +98,7 @@ Every row is a test score on the same 3,000 held-out rows of the 80/20 split.
 | HistGradientBoosting (tuned) | 1.4099 | 0.9227 | 0.9995 | Bonus_Model.ipynb (`louay`) |
 | LightGBM (tuned) | 1.3595 | 0.8961 | 0.9995 | Bonus_Model.ipynb (`louay`) |
 | XGBoost (tuned) | 1.2694 | 0.8986 | 0.9996 | Bonus_Model.ipynb (`louay`) |
-| SVR (RBF) | 0.3098 | 0.2622 | 0.99998 | Model_Comparison.ipynb (`hamza`) |
+| SVR (RBF) | 0.3101 | 0.2624 | 0.99998 | Model_Comparison.ipynb (`hamza`) |
 | nu-SVR | 0.2993 | 0.2558 | 0.99998 | Newer_Model_Experiment.ipynb (`hamza`) |
 
 The bonus models use the same seven features as every other model.
