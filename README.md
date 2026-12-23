@@ -81,9 +81,9 @@ We also have a bonus model.
 
 Model Analysis
 
-After the three main models, we compared their results on the same split and the same features. SVR (RBF) came out on top of the course models and the bonus models, with a test RMSE of 0.3101.
+After the three main models, we compared them on the same split and the same features. The models in `Model_Comparison.ipynb` are ranked by 5-fold cross validation on the training data, and SVR (RBF) is the selected model, with a test RMSE of 0.3101.
 
-Hamza did the comparison and checked for a newer version of the best model, which is where nu-SVR came from. On the same split the nu-SVR gets a test RMSE of 0.2993 against 0.3098 for the baseline SVR in that notebook, so nu-SVR is the best model in the project and it is the model the app shows first. He also helped with the GUI.
+Hamza also tried newer versions of SVM as an extra experiment. On the same split LS-SVR (0.2976) and nu-SVR (0.2993) scored slightly lower test RMSE than the baseline SVR (0.3103). The app shows nu-SVR first. These newer models were compared on the test set, so they do not replace the cross validation choice.
 
 Results
 
@@ -103,6 +103,19 @@ Every row is a test score on the same 3,000 held-out rows of the 80/20 split.
 
 The bonus models use the same seven features as every other model.
 
+Clustering
+
+`Clustering.ipynb` (branch `clustering`) groups the exercise sessions using Duration, Heart_Rate and Body_Temp. Calories is not used to build the clusters. Unlike the regression notebooks, it removes the one duplicated row.
+
+| Model (k=2) | Silhouette | Davies-Bouldin |
+| --- | --- | --- |
+| K-Means | 0.524 | 0.673 |
+| Agglomerative | 0.500 | 0.686 |
+
+K-Means was selected. The two groups are longer, harder sessions and shorter, light sessions.
+
+`Regression.ipynb` (branch `clustering`) collects the regression notebooks of all members in one file. Run it with `data.py` and `calories.csv` next to it.
+
 Project Files
 
 On `main`:
@@ -119,9 +132,9 @@ On the member branches (each branch has its own `calories.csv` next to the noteb
 | Branch | Files |
 | --- | --- |
 | `sama` | EDA.ipynb – the exploratory analysis. Cleaning_Preprocessing.ipynb – the cleaning and the checks on the data. |
-| `gamal` | Linear_Models u.ipynb – Linear Regression, Ridge and Lasso. |
+| `gamal` | Linear_Models.ipynb – Linear Regression, Ridge and Lasso. |
 | `salma` | decision_tree.ipynb – the decision tree, the depth check, the grid search and the pruning. It imports `data.py`, which is on the same branch. |
-| `mariam` | SVR_update 5.ipynb – the SVR model, and final_svr_model.pkl. |
+| `mariam` | SVR_Model2.ipynb – the SVR model, and final_svr_model.pkl. |
 | `hamza` | Model_Comparison.ipynb – every model on the same split, the decision tree refit and the BMI check. Newer_Model_Experiment.ipynb – the wider SVR grid and the newer models, nu-SVR among them; it writes nu_svr_model.pkl. |
 | `louay` | Bonus_Model.ipynb – the bonus models (XGBoost, LightGBM and HistGradientBoosting). |
 
